@@ -37,7 +37,8 @@
       short: s.short != null ? s.short : def.short,
       hashtags: s.hashtags != null ? s.hashtags : def.hashtags,
       sembol: s.sembol !== undefined ? s.sembol : def.sembol,
-      colors: Object.assign(def.colors, s.colors || {}),
+      // Yalnız bilinen renkler alınır: dışarıdan gelen paketteki başka adlar arayüze yazılmasın (2026-12-28)
+      colors: Object.fromEntries(Object.keys(def.colors).map((k) => [k, s.colors && s.colors[k] != null ? s.colors[k] : def.colors[k]])),
       removed: [...removed],
     });
     b.logos = def.logos.filter((l) => !removed.has(l.id)).map((l) => {
@@ -1394,7 +1395,7 @@
         return `<label class="slot">${title}<span class="thumb ${kind}">${real ? `<img src="${real}" alt="" />` : '<em>+ yükle</em>'}</span>
           <input type="file" accept=".svg,image/svg+xml,image/png,image/webp,.ai" data-kind="${kind}" hidden /></label>`;
       };
-      row.innerHTML = `<div class="name"><input value="${esc(l.name)}" aria-label="Ad" /><small>${GROUP_NAMES[l.group] || l.group}${l.panel ? ' · koyu zeminde beyaz plaka' : ''}</small></div>
+      row.innerHTML = `<div class="name"><input value="${esc(l.name)}" aria-label="Ad" /><small>${esc(GROUP_NAMES[l.group] || l.group)}${l.panel ? ' · koyu zeminde beyaz plaka' : ''}</small></div>
         ${slot('dark', 'Koyu zemin')}${slot('light', 'Açık zemin')}
         <button type="button" class="link" data-act="del" title="Kütüphaneden kaldır">Sil</button>`;
       row.querySelector('.name input').oninput = (e) => { l.name = e.target.value; };
